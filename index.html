@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Humanity – Bêta 1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-main: #020617;
+      --bg-card: #020617;
+      --cyan: #06b6d4;
+      --turquoise: #22d3ee;
+      --text-main: #e5f1ff;
+      --text-muted: #64748b;
+      --border-subtle: #1e293b;
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f172a 0, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #020617;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+
+    .header {
+      padding: 14px 18px 10px 18px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, var(--turquoise), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #020617;
+      box-shadow:
+        0 0 22px rgba(34, 211, 238, 0.8),
+        0 18px 40px rgba(15, 23, 42, 1);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-chip {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.8);
+      cursor: pointer;
+    }
+
+    /* BANDEAU */
+
+    .banner {
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: radial-gradient(circle at left, rgba(34, 211, 238, 0.18), transparent 60%);
+      overflow: hidden;
+    }
+
+    .banner-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+      flex-shrink: 0;
+    }
+
+    .banner-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .banner-text-wrap {
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .banner-text {
+      white-space: nowrap;
+      display: inline-block;
+      font-size: 11px;
+      animation: scroll 20s linear infinite;
+    }
+
+    .banner-highlight {
+      color: var(--turquoise);
+      font-weight: 600;
+    }
+
+    @keyframes scroll {
+      from {
+        transform: translateX(100%);
+      }
+      to {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* MAIN */
+
+    .main {
+      flex: 1;
+      padding: 12px 14px 70px 14px;
+      overflow-y: auto;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .screen-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .screen-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin: 12px 0 6px 0;
+    }
+
+    /* CARDS */
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(34, 211, 238, 0.08), #020617);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      padding: 13px 13px 11px 13px;
+      margin-bottom: 12px;
+      box-shadow:
+        0 16px 40px rgba(15, 23, 42, 0.95),
+        0 0 16px rgba(34, 211, 238, 0.12);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, var(--turquoise), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #020617;
+    }
+
+    .avatar.association {
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.8);
+    }
+
+    .avatar.membre {
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.8);
+    }
+
+    .card-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .badge.association {
+      border-color: rgba(45, 212, 191, 1);
+      color: #a5f3fc;
+    }
+
+    .badge.membre {
+      border-color: rgba(59, 130, 246, 1);
+      color: #bfdbfe;
+    }
+
+    .card-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+    }
+
+    .chip-primary {
+      border-color: rgba(34, 211, 238, 0.9);
+      color: var(--turquoise);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 2px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--text-muted);
+    }
+
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 4px 8px;
+      background: rgba(15, 23, 42, 0.85);
+      cursor: pointer;
+    }
+
+    .like-btn.liked {
+      border-color: rgba(248, 113, 113, 1);
+      background: radial-gradient(circle at top, rgba(248, 113, 113, 0.25), rgba(15, 23, 42, 0.98));
+      color: #fecaca;
+    }
+
+    .like-heart {
+      transition: transform 0.15s ease-out;
+    }
+
+    .like-btn.liked .like-heart {
+      transform: scale(1.2);
+    }
+
+    /* FORMULAIRES */
+
+    .card-form {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(37, 99, 235, 0.85);
+      padding: 12px 12px 11px 12px;
+      margin-bottom: 12px;
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, 0.95),
+        0 0 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .form-col {
+      flex: 1;
+    }
+
+    .label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input, .select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      padding: 8px 11px;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 16px;
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      padding: 8px 11px;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--cyan), var(--turquoise));
+      color: #020617;
+      font-size: 13px;
+      padding: 7px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 16px 38px rgba(8, 47, 73, 0.9);
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .info-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* NAVIGATION BAS */
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 0 14px;
+      z-index: 20;
+    }
+
+    .bottom-nav-inner {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 999px;
+      border: 1px solid rgba(30, 64, 175, 1);
+      box-shadow:
+        0 20px 55px rgba(15, 23, 42, 1),
+        0 0 18px rgba(34, 211, 238, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 8px;
+      gap: 4px;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      border-radius: 999px;
+      padding: 4px 0;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+    }
+
+    .nav-item-icon {
+      font-size: 18px;
+    }
+
+    .nav-item.active {
+      background: radial-gradient(circle at top, rgba(34, 211, 238, 0.3), transparent 70%);
+      color: var(--turquoise);
+    }
+
+    .nav-item.active .nav-item-icon {
+      transform: translateY(-1px);
+    }
+
+    .nav-item-center {
+      flex: 0;
+    }
+
+    .nav-fab {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: radial-gradient(circle at top left, var(--turquoise), var(--cyan));
+      color: #020617;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow:
+        0 0 26px rgba(34, 211, 238, 0.9),
+        0 22px 50px rgba(15, 23, 42, 1);
+      transform: translateY(-6px);
+    }
+
+    .main::-webkit-scrollbar {
+      width: 4px;
+    }
+    .main::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .main::-webkit-scrollbar-thumb {
+      background: rgba(30, 64, 175, 0.8);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">H</div>
+          <div class="brand-text">
+            <div class="brand-title">Humanity</div>
+            <div class="brand-subtitle">Réseau social solidaire</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-chip" data-target-screen="screen-admin">
+            Admin
+          </button>
+        </div>
+      </div>
+      <div class="banner">
+        <div class="banner-dot"></div>
+        <div class="banner-label">En direct</div>
+        <div class="banner-text-wrap">
+          <div class="banner-text" id="bannerText"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- Écran accueil -->
+      <section class="screen active" id="screen-home">
+        <h1 class="screen-title">Fil Humanity</h1>
+        <p class="screen-subtitle">
+          Tous les posts créés dans l’app s’affichent ici.
+        </p>
+
+        <div id="feedContainer"></div>
+      </section>
+
+      <!-- Écran création de post -->
+      <section class="screen" id="screen-create">
+        <h1 class="screen-title">Créer un post</h1>
+        <p class="screen-subtitle">
+          Tu peux créer une mission ou un simple post texte.
+        </p>
+
+        <div class="card-form">
+          <div class="form-row">
+            <div class="form-col">
+              <label class="label">Nom qui sera affiché</label>
+              <input id="authorInput" class="input" placeholder="Exemple : Léo, Solidarité Rue..." />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-col">
+              <label class="label">Type de post</label>
+              <select id="typeSelect" class="select">
+                <option value="mission">Mission de bénévolat</option>
+                <option value="story">Post classique</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="label">Contenu</label>
+          <textarea
+            id="contentInput"
+            class="textarea"
+            placeholder="Décris la mission ou partage ton message..."
+          ></textarea>
+
+          <button class="btn-primary" id="createPostBtn">
+            Publier
+          </button>
+          <div class="info-text">
+            Les posts sont stockés en local sur ton navigateur donc cela est parfait pour une démonstration.
+          </div>
+        </div>
+      </section>
+
+      <!-- Écran admin -->
+      <section class="screen" id="screen-admin">
+        <h1 class="screen-title">Admin Humanity</h1>
+        <p class="screen-subtitle">
+          Ici tu peux modifier le bandeau du haut et gérer les données locales.
+        </p>
+
+        <div class="card-form">
+          <label class="label">Texte du bandeau en direct</label>
+          <textarea
+            id="bannerInput"
+            class="textarea"
+            placeholder="Texte qui défilera dans le bandeau en haut..."
+          ></textarea>
+          <button class="btn-primary" id="saveBannerBtn">
+            Mettre à jour le bandeau
+          </button>
+          <div class="info-text">
+            Le texte est sauvegardé dans localStorage, donc il reste après un rafraîchissement de la page.
+          </div>
+        </div>
+
+        <div class="card-form">
+          <p class="screen-subtitle" style="margin-bottom:8px;">
+            Outils de démo
+          </p>
+          <button class="btn-small" id="resetDataBtn">
+            Réinitialiser les posts et le bandeau par défaut
+          </button>
+          <div class="info-text">
+            Utile si tu veux repartir d’un état propre pour une présentation.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- NAVIGATION BAS -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-item active" data-target-screen="screen-home">
+          <span class="nav-item-icon">🏠</span>
+          <span>Accueil</span>
+        </button>
+        <div class="nav-item-center">
+          <button class="nav-fab" data-target-screen="screen-create">
+            +
+          </button>
+        </div>
+        <button class="nav-item" data-target-screen="screen-admin">
+          <span class="nav-item-icon">🛠️</span>
+          <span>Admin</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const STORAGE_KEY = "humanity_beta1_state";
+
+      const defaultState = {
+        banner:
+          "Bienvenue sur Humanity, un réseau social imaginé pour connecter les associations et les membres engagés, prêts à passer à l’action.",
+        posts: [
+          {
+            id: 1,
+            author: "Solidarité Rue",
+            type: "mission",
+            content:
+              "Nous recherchons dix bénévoles pour une maraude ce soir, distribution de repas et échanges avec les personnes à la rue.",
+            createdAt: new Date().toISOString(),
+            likes: 5,
+            liked: false
+          },
+          {
+            id: 2,
+            author: "Léo – Membre Humanity",
+            type: "story",
+            content:
+              "Première mission ce matin en maison de retraite, moment incroyable avec les résidents, j’ai envie de recommencer.",
+            createdAt: new Date().toISOString(),
+            likes: 8,
+            liked: false
+          }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          if (!parsed.banner) parsed.banner = defaultState.banner;
+          if (!Array.isArray(parsed.posts)) parsed.posts = [];
+          return parsed;
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      let state = loadState();
+
+      const screens = document.querySelectorAll(".screen");
+      const navButtons = document.querySelectorAll("[data-target-screen]");
+      const bannerTextEl = document.getElementById("bannerText");
+      const bannerInput = document.getElementById("bannerInput");
+      const saveBannerBtn = document.getElementById("saveBannerBtn");
+      const resetDataBtn = document.getElementById("resetDataBtn");
+
+      const feedContainer = document.getElementById("feedContainer");
+      const authorInput = document.getElementById("authorInput");
+      const typeSelect = document.getElementById("typeSelect");
+      const contentInput = document.getElementById("contentInput");
+      const createPostBtn = document.getElementById("createPostBtn");
+
+      function formatTimeLabel(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          day: "2-digit",
+          month: "2-digit"
+        });
+      }
+
+      function initialsFromName(name) {
+        if (!name) return "H";
+        const parts = name.trim().split(" ").filter(Boolean);
+        if (parts.length === 0) return "H";
+        if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+        return (
+          parts[0].charAt(0).toUpperCase() +
+          parts[1].charAt(0).toUpperCase()
+        );
+      }
+
+      function renderBanner() {
+        if (!bannerTextEl) return;
+        const text = state.banner || defaultState.banner;
+        bannerTextEl.textContent = text;
+        if (bannerInput) bannerInput.value = text;
+      }
+
+      function renderFeed() {
+        if (!feedContainer) return;
+        feedContainer.innerHTML = "";
+
+        if (!state.posts || state.posts.length === 0) {
+          const p = document.createElement("p");
+          p.className = "screen-subtitle";
+          p.textContent =
+            "Il n’y a pas encore de post, crée en un dans l’onglet central.";
+          feedContainer.appendChild(p);
+          return;
+        }
+
+        const postsCopy = state.posts.slice().reverse();
+
+        postsCopy.forEach((post) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.dataset.id = String(post.id);
+
+          const initials = initialsFromName(post.author);
+          const isMission = post.type === "mission";
+
+          card.innerHTML = `
+            <div class="card-header">
+              <div class="avatar ${
+                isMission ? "association" : "membre"
+              }">${initials}</div>
+              <div class="card-meta">
+                <div class="card-name-row">
+                  <span class="card-name">${post.author || "Auteur inconnu"}</span>
+                  <span class="badge ${
+                    isMission ? "association" : "membre"
+                  }">${isMission ? "Mission" : "Post"}</span>
+                </div>
+                <span class="card-time">${formatTimeLabel(post.createdAt)}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              ${String(post.content || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\n/g, "<br>")}
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>${isMission ? "Bénévolat" : "Témoignage"}</span>
+                <span class="dot"></span>
+                <span>${post.likes || 0} like${
+            (post.likes || 0) > 1 ? "s" : ""
+          }</span>
+              </div>
+              <button class="like-btn ${
+                post.liked ? "liked" : ""
+              }" data-action="toggle-like">
+                <span class="like-heart">${
+                  post.liked ? "♥" : "♡"
+                }</span>
+                <span class="like-count">${post.likes || 0}</span>
+              </button>
+            </div>
+          `;
+
+          feedContainer.appendChild(card);
+        });
+      }
+
+      function switchScreen(id) {
+        screens.forEach((s) => {
+          s.classList.toggle("active", s.id === id);
+        });
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        const navMatch = document.querySelector(
+          '.nav-item[data-target-screen="' + id + '"]'
+        );
+        if (navMatch) navMatch.classList.add("active");
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-target-screen");
+          if (target) switchScreen(target);
+        });
+      });
+
+      if (saveBannerBtn) {
+        saveBannerBtn.addEventListener("click", () => {
+          const text = bannerInput.value.trim();
+          if (!text) {
+            alert("Merci de saisir un texte pour le bandeau.");
+            return;
+          }
+          state.banner = text;
+          saveState();
+          renderBanner();
+          alert("Bandeau mis à jour pour cette bêta locale.");
+        });
+      }
+
+      if (resetDataBtn) {
+        resetDataBtn.addEventListener("click", () => {
+          if (
+            !confirm(
+              "Tu vas réinitialiser les posts et le bandeau sur les valeurs par défaut."
+            )
+          ) {
+            return;
+          }
+          state = structuredClone(defaultState);
+          saveState();
+          renderBanner();
+          renderFeed();
+          alert("Données locales réinitialisées.");
+        });
+      }
+
+      if (createPostBtn) {
+        createPostBtn.addEventListener("click", () => {
+          const author = authorInput.value.trim();
+          const type = typeSelect.value;
+          const content = contentInput.value.trim();
+
+          if (!author || !content) {
+            alert("Merci de renseigner un nom et un contenu.");
+            return;
+          }
+
+          const newPost = {
+            id: Date.now(),
+            author,
+            type,
+            content,
+            createdAt: new Date().toISOString(),
+            likes: 0,
+            liked: false
+          };
+
+          state.posts.push(newPost);
+          saveState();
+          renderFeed();
+
+          contentInput.value = "";
+          authorInput.value = author;
+          alert("Post créé dans le fil Humanity.");
+          switchScreen("screen-home");
+        });
+      }
+
+      if (feedContainer) {
+        feedContainer.addEventListener("click", (event) => {
+          const btn = event.target.closest("[data-action='toggle-like']");
+          if (!btn) return;
+          const card = btn.closest(".card");
+          if (!card) return;
+          const id = Number(card.dataset.id);
+          const post = state.posts.find((p) => p.id === id);
+          if (!post) return;
+
+          post.liked = !post.liked;
+          if (post.liked) {
+            post.likes = (post.likes || 0) + 1;
+          } else {
+            post.likes = Math.max((post.likes || 1) - 1, 0);
+          }
+
+          saveState();
+          renderFeed();
+        });
+      }
+
+      renderBanner();
+      renderFeed();
+    });
+  </script>
+</body>
+</html>
